@@ -1,7 +1,12 @@
 // Replace CTA links with env variable
+// The buttons go straight to the Shukuma Exercise Cards pre-order page on the Y-Not store.
+// VITE_YNOT_DECK_URL overrides the full link; otherwise it is built from VITE_YNOT_URL.
 const ynotUrl = import.meta.env.VITE_YNOT_URL || "https://y-not.co.za";
+const deckUrl =
+  import.meta.env.VITE_YNOT_DECK_URL ||
+  `${ynotUrl.replace(/\/$/, "")}/product/shukuma-exercise-cards`;
 document.querySelectorAll(".cta-link").forEach((link) => {
-  link.href = ynotUrl;
+  link.href = deckUrl;
 });
 
 // Build the IZG Solutions footer credit link from env variables at build time.
@@ -114,14 +119,17 @@ document.querySelectorAll(".cta-link").forEach((link, index) => {
   });
 });
 
-// Social clicks - Instagram link in the footer.
-document
-  .querySelectorAll('a[href*="instagram.com"]')
-  .forEach((link) => {
+// Social clicks - Instagram and TikTok links in the footer.
+[
+  ["instagram", 'a[href*="instagram.com"]'],
+  ["tiktok", 'a[href*="tiktok.com"]'],
+].forEach(([platform, selector]) => {
+  document.querySelectorAll(selector).forEach((link) => {
     link.addEventListener("click", () => {
-      trackEvent("social_click", { platform: "instagram", location: "footer" });
+      trackEvent("social_click", { platform, location: "footer" });
     });
   });
+});
 
 // Card flips - exercise card engagement.
 cards.forEach((card, index) => {
