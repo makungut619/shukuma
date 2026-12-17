@@ -17,7 +17,11 @@ export default defineConfig(({ mode }) => {
   // single-screen placeholder and the page is marked noindex.
   const comingSoon = env.COMING_SOON === "true" || env.VITE_COMING_SOON === "true";
 
-  const ynotUrl = env.VITE_YNOT_URL || "https://y-not.co.za";
+  const ynotUrl = env.VITE_YNOT_URL || "https://www.ynothealth.co.za";
+  // Canonical site URL (https + www once the real domain is attached). Until then it falls back to the Vercel address.
+  const siteUrl = (env.VITE_SITE_URL || "https://shukuma.vercel.app").replace(/\/$/, "");
+  // Only the live production site is indexed. Previews, staging and the coming-soon page are not.
+  const indexable = !comingSoon && env.VERCEL_ENV === "production";
 
   return {
     root: ".",
@@ -27,7 +31,7 @@ export default defineConfig(({ mode }) => {
     define: {
       __IZG_CREDIT_URL__: JSON.stringify(izgCreditUrl),
     },
-    plugins: [comingSoon ? comingSoonPlugin({ izgCreditUrl, ynotUrl }) : null],
+    plugins: [seoPlugin({ siteUrl, indexable, comingSoon, ynotUrl }), comingSoon ? comingSoonPlugin({ izgCreditUrl, ynotUrl }) : null],
   };
 });
 
@@ -105,11 +109,86 @@ function comingSoonPlugin({ izgCreditUrl, ynotUrl }) {
           // Mark the placeholder noindex so search engines don't cache it.
           .replace(
             /<meta name="description"[^>]*>/,
-            `<meta name="description" content="Shukuma - our new website is launching soon. Where fun meets fitness." />\n  <meta name="robots" content="noindex, nofollow" />`
+            `<meta name="description" content="Shukuma - our new website is launching soon. Where fun meets fitness." />`
           )
           // Coming-soon title.
           .replace(/<title>[\s\S]*?<\/title>/, "<title>Shukuma - Coming Soon</title>")
       );
+    },
+  };
+}
+
+/**
+ * SEO for the static build: fills the canonical, Open Graph and structured data tokens in index.html,
+ * sets the robots meta, and writes robots.txt and sitemap.xml with absolute URLs.
+ * Coming-soon and non-production builds are noindex and do not expose Open Graph or structured data.
+ */
+function seoPlugin({ siteUrl, indexable, comingSoon, ynotUrl }) {
+  const instagram = "https://www.instagram.com/shukuma__";
+  const tiktok = "https://www.tiktok.com/@shukumisa";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#organization`,
+        name: "Shukuma",
+        url: `${siteUrl}/`,
+        logo: `${siteUrl}/icon-512.png`,
+        sameAs: [instagram, tiktok],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        url: `${siteUrl}/`,
+        name: "Shukuma",
+        inLanguage: "en-ZA",
+        publisher: { "@id": `${siteUrl}/#organization` },
+      },
+      {
+        "@type": "Product",
+        name: "Shukuma Exercise Cards",
+        description: "52 exercise cards. No gym. No equipment. No excuses.",
+        image: `${siteUrl}/opengraph-image.png`,
+        brand: { "@type": "Brand", name: "Shukuma" },
+        url: `${ynotUrl.replace(/\/$/, "")}/product/shukuma-exercise-cards`,
+      },
+    ],
+  };
+  return {
+    name: "shukuma-seo",
+    transformIndexHtml: {
+      order: "pre",
+      handler(html) {
+        let out = html
+          .replace(/__ROBOTS__/g, indexable ? "index, follow" : "noindex, nofollow")
+          .replace(/__SITE_URL__/g, siteUrl)
+          .replace(/__JSONLD__/g, JSON.stringify(jsonLd).replace(/</g, "\\u003c"));
+        if (comingSoon) {
+          // The placeholder must not look like the live site: no canonical, Open Graph, Twitter or structured data
+          out = out
+            .replace(/\s*<link rel="canonical"[^>]*>/g, "")
+            .replace(/\s*<meta (property="og:|name="twitter:)[^>]*>/g, "")
+            .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
+        }
+        return out;
+      },
+    },
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "robots.txt",
+        source: indexable
+          ? `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`
+          : `User-agent: *\nDisallow: /\n`,
+      });
+      if (indexable) {
+        this.emitFile({
+          type: "asset",
+          fileName: "sitemap.xml",
+          source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${siteUrl}/</loc>\n    <lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>\n  </url>\n</urlset>\n`,
+        });
+      }
     },
   };
 }
