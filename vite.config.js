@@ -6,7 +6,7 @@ export default defineConfig(({ mode }) => {
 
   // Build the IZG Solutions footer credit link from environment variables.
   // Falls back to sensible defaults if any variable is missing.
-  const izgBaseUrl = env.IZG_BASE_URL || "https://izgsolutions.com/";
+  const izgBaseUrl = env.IZG_BASE_URL || "https://www.izgsolutions.co.za/";
   const izgUtmSource = env.IZG_UTM_SOURCE || "unknown";
   const izgUtmMedium = env.IZG_UTM_MEDIUM || "referral";
   const izgUtmCampaign = env.IZG_UTM_CAMPAIGN || "footer_credit_unknown";
