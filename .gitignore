@@ -4,3 +4,5 @@ dist
 .env.local
 .DS_Store
 docs
+.env*.local
+shukuma-site-upload.zip

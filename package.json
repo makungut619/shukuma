@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "package": "vite build && cd dist && rm -f ../shukuma-site-upload.zip && zip -r -q ../shukuma-site-upload.zip . -x \"*.DS_Store\" && cd .. && echo \"Wrote shukuma-site-upload.zip\""
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

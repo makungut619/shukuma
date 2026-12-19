@@ -1,7 +1,7 @@
 // Replace CTA links with env variable
 // The buttons go straight to the Shukuma Exercise Cards pre-order page on the Y-Not store.
 // VITE_YNOT_DECK_URL overrides the full link; otherwise it is built from VITE_YNOT_URL.
-const ynotUrl = import.meta.env.VITE_YNOT_URL || "https://ynothealth.co.za";
+const ynotUrl = import.meta.env.VITE_YNOT_URL || "https://www.ynothealth.co.za";
 const deckUrl =
   import.meta.env.VITE_YNOT_DECK_URL ||
   `${ynotUrl.replace(/\/$/, "")}/product/shukuma-exercise-cards`;
