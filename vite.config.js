@@ -39,7 +39,7 @@ export default defineConfig(({ mode }) => {
     define: {
       __IZG_CREDIT_URL__: JSON.stringify(izgCreditUrl),
     },
-    plugins: [seoPlugin({ siteUrl, indexable, comingSoon, ynotUrl }), comingSoon ? comingSoonPlugin({ izgCreditUrl, ynotUrl }) : null],
+    plugins: [seoPlugin({ siteUrl, indexable, comingSoon, ynotUrl }), comingSoon ? comingSoonPlugin({ izgCreditUrl }) : null],
   };
 });
 
@@ -48,7 +48,7 @@ export default defineConfig(({ mode }) => {
  * time. Replaces the <body> and injects a noindex robots meta + coming-soon
  * title so no full-site content or scripts ship while in pre-launch mode.
  */
-function comingSoonPlugin({ izgCreditUrl, ynotUrl }) {
+function comingSoonPlugin({ izgCreditUrl }) {
   const year = new Date().getFullYear();
   const instagramUrl = "https://www.instagram.com/shukuma__";
 
@@ -83,10 +83,6 @@ function comingSoonPlugin({ izgCreditUrl, ynotUrl }) {
         <div class="flex justify-between gap-4">
           <span class="text-shukuma-dark font-bold">Instagram</span>
           <a href="${instagramUrl}" target="_blank" rel="noopener noreferrer" class="text-shukuma-muted hover:text-shukuma-gold transition-colors">@shukuma__</a>
-        </div>
-        <div class="flex justify-between gap-4">
-          <span class="text-shukuma-dark font-bold">Shop</span>
-          <a href="${ynotUrl}" target="_blank" rel="noopener noreferrer" class="text-shukuma-muted hover:text-shukuma-gold transition-colors">Get Your Deck</a>
         </div>
       </div>
     </div>
